@@ -92,7 +92,7 @@ MF.scene({ line: 'app' }, (s, K) => {
 MF.scene({ line: 'git' }, (s, K) => {
   K.bg(s, 'rings', { c1: C.primary, c2: C.accent, base: C.bg });
   const mobile = K.iconBadge(s, 'smartphone', { x: 190, y: 770, size: 180, fill: C.bg2 });
-  const repo = K.iconBadge(s, 'github', { x: 865, y: 770, size: 200, fill: C.bg2 });
+  const repo = K.iconBadge(s, 'git-branch', { x: 865, y: 770, size: 200, fill: C.bg2 });
   K.in(s, mobile, 'slideR', s.cue('المشروع'), 0.5);
   K.in(s, repo, 'slideL', s.cue('GitHub'), 0.5);
   const path = K.path(s, 'M290,770 C420,500 650,500 770,770', { color: C.accent, width: 12, dash: 0 });
@@ -154,7 +154,7 @@ MF.scene({ line: 'close' }, (s, K) => {
   K.in(s, phone, 'elastic', s.cue('الهاتف'), 0.65);
   const route = K.path(s, 'M540,250 C820,430 820,680 540,820 C260,960 260,1210 540,1410', { color: C.accent, width: 9, dash: 0 });
   s.to(route, { dash: 1 }, s.cue('السحاب'), 1.5, 'inOutCubic');
-  K.orbit(s, ['terminal', 'brain-circuit', 'github', 'cloud', 'package-check'], { x: 540, y: 820, r: 470, tilt: 0.4, speed: 0.25 });
+  K.orbit(s, ['terminal', 'brain-circuit', 'git-branch', 'cloud', 'package-check'], { x: 540, y: 820, r: 470, tilt: 0.4, speed: 0.25 });
   const title = K.text(s, 'فكرتك تبدأ من هاتفك', { x: 540, y: 1370, size: 74, color: C.accent, weight: 900, width: 980 });
   K.in(s, title, 'blur', s.cue('تكتب'), 0.7);
   const note = K.text(s, 'اختبر جيدًا قبل النشر', { x: 540, y: 1480, size: 48, color: C.text, weight: 800, width: 900 });
