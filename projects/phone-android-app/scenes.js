@@ -80,8 +80,8 @@ MF.scene({ line: 'app' }, (s, K) => {
   bars.forEach(([label, value, color], i) => {
     const y = 620 + i * 130;
     K.text(s, label, { parent: sc, x: 95, y, size: 28, color: C.muted, weight: 800, align: 'left', css: { direction: 'ltr' } });
-    const track = K.shape(s, 'pill', { parent: sc, x: 235, y: y + 48, size: 350, fill: '#35415A' });
-    const fill = K.shape(s, 'pill', { parent: sc, x: 235 - (350 * (1 - value)) / 2, y: y + 48, size: 350 * value, fill: color });
+    const track = s.el('div', { parent: sc, x: 235, y: y + 48, w: 350, h: 24, qa: false, css: { borderRadius: '99px', background: '#35415A' } });
+    const fill = s.el('div', { parent: sc, x: 235 - (350 * (1 - value)) / 2, y: y + 48, w: 350 * value, h: 24, qa: false, css: { borderRadius: '99px', background: color } });
     K.in(s, fill, 'slideL', s.cue('شاشاته') + i * 0.12, 0.5);
   });
   const chip = K.iconBadge(s, 'activity', { x: 870, y: 510, size: 130, fill: C.bg2 });
@@ -94,7 +94,7 @@ MF.scene({ line: 'git' }, (s, K) => {
   const mobile = K.iconBadge(s, 'smartphone', { x: 190, y: 770, size: 180, fill: C.bg2 });
   const repo = K.iconBadge(s, 'github', { x: 865, y: 770, size: 200, fill: C.bg2 });
   K.in(s, mobile, 'slideR', s.cue('المشروع'), 0.5);
-  K.in(s, repo, 'slideL', s.cue('جيتهاب'), 0.5);
+  K.in(s, repo, 'slideL', s.cue('GitHub'), 0.5);
   const path = K.path(s, 'M290,770 C420,500 650,500 770,770', { color: C.accent, width: 12, dash: 0 });
   s.to(path, { dash: 1 }, s.cue('أرسل'), 1.05, 'inOutCubic');
   const commit = K.card(s, { x: 540, y: 1110, w: 760, h: 230, radius: 34, fill: '#202B43' });
@@ -155,9 +155,9 @@ MF.scene({ line: 'close' }, (s, K) => {
   const route = K.path(s, 'M540,250 C820,430 820,680 540,820 C260,960 260,1210 540,1410', { color: C.accent, width: 9, dash: 0 });
   s.to(route, { dash: 1 }, s.cue('السحاب'), 1.5, 'inOutCubic');
   K.orbit(s, ['terminal', 'brain-circuit', 'github', 'cloud', 'package-check'], { x: 540, y: 820, r: 470, tilt: 0.4, speed: 0.25 });
-  const title = K.text(s, 'فكرتك تبدأ من هاتفك', { x: 540, y: 1430, size: 74, color: C.accent, weight: 900, width: 980 });
+  const title = K.text(s, 'فكرتك تبدأ من هاتفك', { x: 540, y: 1370, size: 74, color: C.accent, weight: 900, width: 980 });
   K.in(s, title, 'blur', s.cue('تكتب'), 0.7);
-  const note = K.text(s, 'اختبر جيدًا قبل النشر', { x: 540, y: 1570, size: 48, color: C.text, weight: 800, width: 900 });
+  const note = K.text(s, 'اختبر جيدًا قبل النشر', { x: 540, y: 1480, size: 48, color: C.text, weight: 800, width: 900 });
   K.in(s, note, 'rise', s.cue('اختبارات'), 0.5);
   s.sfx('ding', s.cue('النشر'), 0.65);
   s.to(s.cam, { s: 1.045 }, 0, s.dur, 'inOutSine');
