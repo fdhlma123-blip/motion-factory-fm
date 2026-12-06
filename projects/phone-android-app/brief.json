@@ -1,0 +1,63 @@
+{
+  "title": "كيف تبني تطبيق أندرويد كاملًا من هاتفك فقط؟",
+  "topic": "سير عمل عملي لبناء تطبيق أندرويد باستخدام الهاتف وTermux وGitHub Actions ومساعدة الذكاء الاصطناعي",
+  "type": "tech-explainer",
+  "audience": "مبتدئون ومهتمون بتطوير تطبيقات أندرويد من الهاتف",
+  "goal": "شرح تقسيم العمل بين الهاتف وبيئة لينكس في Termux والذكاء الاصطناعي والبناء السحابي حتى الحصول على APK تجريبي",
+  "tone": "عملي، مشوّق، واضح، واقعي",
+  "platform": {
+    "w": 1080,
+    "h": 1920,
+    "fps": 30
+  },
+  "palette": {
+    "bg": "#101522",
+    "bg2": "#1B2940",
+    "primary": "#9B8CFF",
+    "accent": "#59E1C1",
+    "text": "#F4F5FF",
+    "muted": "#A9B4CC",
+    "good": "#5CE0A4",
+    "bad": "#FF7185"
+  },
+  "visual_concept": "استوديو تطوير مصغّر داخل هاتف: تتحول الفكرة إلى شيفرة في نافذة طرفية، ثم تنتقل عبر مسار Git إلى سحابة بناء، وتعود كحزمة APK قابلة للتثبيت. لغة بصرية تقنية ثلاثية الطبقات تمزج واجهات الهاتف والبطاقات العائمة ومسارات البيانات.",
+  "signature_motifs": [
+    "هاتف يتحول إلى محطة تطوير",
+    "سطر أوامر يتحول إلى ملفات مشروع",
+    "مسار Git متفرع يحمل التعديلات",
+    "خط إنتاج سحابي يعيد حزمة APK"
+  ],
+  "techniques": {
+    "backgrounds": [
+      "beams",
+      "hex",
+      "particles",
+      "gradient",
+      "rings"
+    ],
+    "transitions": [
+      "stripes",
+      "blinds",
+      "flash",
+      "wipe",
+      "glitch",
+      "iris"
+    ],
+    "motions": [
+      "terminal-typing",
+      "file-stack-build",
+      "branch-flow",
+      "cloud-runner",
+      "apk-download",
+      "progress-counter",
+      "orbit",
+      "path-draw",
+      "kinetic-type"
+    ]
+  },
+  "music": {
+    "mood": "bright",
+    "seed": 41,
+    "volume": 0.42
+  }
+}
