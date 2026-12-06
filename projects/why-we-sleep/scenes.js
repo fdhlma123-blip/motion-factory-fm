@@ -10,7 +10,7 @@ MF.scene({ line: 'hook' }, (s, K) => {
     K.in(s, n, 'pop', s.cue('يتوقف') + i*0.08, 0.3);
   });
   const trace = K.path(s, 'M300,520 Q410,390 540,370 T780,510 M300,900 Q420,1060 540,1030 T780,900', { color: C.primary, width: 6, dash: 0 });
-  s.to(trace, { dash: 1 }, s.cue('لا يتوقف'), 1.2, 'inOutCubic');
+  s.to(trace, { dash: 1 }, s.cue('يتوقف'), 1.2, 'inOutCubic');
   const title = K.text(s, 'دماغك يعمل ليلًا', { x: 540, y: 1280, size: 82, color: C.accent, weight: 900, width: 950 });
   K.in(s, title, 'rise', s.cue('دماغك'), 0.55);
   s.to(s.cam, { s: 1.06 }, 0, s.dur, 'inOutSine');
@@ -68,8 +68,8 @@ MF.scene({ line: 'stages' }, (s, K) => {
   K.text(s,'نوم غير حالم',{parent:nrem,x:165,y:175,size:38,color:'#FFF',weight:900});
   K.icon(s,'eye',{parent:rem,x:165,y:80,size:70,color:C.good});
   K.text(s,'حركة العين السريعة',{parent:rem,x:165,y:175,size:34,color:'#FFF',weight:900,width:300});
-  K.in(s,nrem,'rise',s.cue('غير الحالم'),0.55);
-  K.in(s,rem,'rise',s.cue('العين السريعة'),0.55);
+  K.in(s,nrem,'rise',s.cue('الحالم'),0.55);
+  K.in(s,rem,'rise',s.cue('السريعة'),0.55);
   const wave1=K.path(s,'M120,1270 Q180,1210 240,1270 T360,1270 T480,1270',{color:C.accent,width:7,dash:0});
   const wave2=K.path(s,'M600,1270 L630,1215 L660,1320 L690,1215 L720,1320 L750,1270 L960,1270',{color:C.good,width:7,dash:0});
   s.to(wave1,{dash:1},s.cue('النوم'),0.8);
@@ -87,14 +87,14 @@ MF.scene({ line: 'deep' }, (s, K) => {
   K.in(s,hip,'pop',s.cue('التعلم'),0.5);
   K.in(s,cortex,'zoom',s.cue('الذكريات'),0.65);
   const path=K.path(s,'M350,720 C470,480 610,480 730,720',{color:C.accent,width:9,dash:0});
-  s.to(path,{dash:1},s.cue('إعادة تنشيط'),1.1,'inOutCubic');
+  s.to(path,{dash:1},s.cue('تنشيط'),1.1,'inOutCubic');
   for(let i=0;i<4;i++){
     const b=K.card(s,{x:420+i*82,y:600-i*32,w:58,h:72,radius:12,fill:i%2?C.good:C.accent});
     K.in(s,b,'pop',s.cue('التعلم')+i*0.12,0.25);
     s.to(b,{x:650+i*34,y:620+i*20},s.cue('لتثبيت')+i*0.1,0.75,'inOutCubic');
   }
   const waves=K.path(s,'M170,1170 Q230,1090 290,1170 T410,1170 T530,1170 T650,1170',{color:C.primary,width:8,dash:0});
-  s.to(waves,{dash:1},s.cue('موجات بطيئة'),1.0,'inOutSine');
+  s.to(waves,{dash:1},s.cue('بطيئة'),1.0,'inOutSine');
   K.text(s,'إعادة تشغيل آثار التعلم',{x:540,y:1400,size:48,color:C.text,weight:900});
   s.to(s.cam,{s:1.055},0,s.dur,'inOutSine');
 });
@@ -122,7 +122,7 @@ MF.scene({ line: 'rem' }, (s, K) => {
 MF.scene({ line: 'balance' }, (s, K) => {
   K.bg(s, 'gradient', { c1: '#302345', c2: '#203B43', base: '#21172E' });
   const center=K.iconBadge(s,'brain',{x:540,y:700,size:230,shape:'squircle',fill:'#6B5294'});
-  K.in(s,center,'elastic',s.cue('مراحل النوم'),0.65);
+  K.in(s,center,'elastic',s.cue('مراحل'),0.65);
   const left=K.card(s,{x:260,y:1120,w:300,h:170,radius:28,fill:'#51406D'});
   const right=K.card(s,{x:820,y:1120,w:300,h:170,radius:28,fill:'#276E68'});
   K.icon(s,'book-open',{parent:left,x:150,y:60,size:60,color:C.accent});
@@ -152,12 +152,12 @@ MF.scene({ line: 'end' }, (s, K) => {
     s.to(p,{dash:1},s.cue('يستعد')+i*0.06,0.55,'outCubic');
   }
   const sunrise=K.iconBadge(s,'sunrise',{x:540,y:1080,size:160,shape:'circle',fill:'#B87949'});
-  K.in(sunrise,'rise',s.cue('يوم جديد'),0.6);
+  K.in(s,sunrise,'rise',s.cue('جديد'),0.6);
   const title=K.text(s,'النوم عملٌ أساسي',{x:540,y:1320,size:82,color:C.accent,weight:900,width:950});
-  K.in(s,title,'blur',s.cue('لا ينام'),0.65);
+  K.in(s,title,'blur',s.cue('ينام'),0.65);
   const sub=K.text(s,'دماغك يعالج… ثم يستعد',{x:540,y:1440,size:46,color:C.text,weight:800,width:950});
-  K.in(s,sub,'rise',s.cue('ليوم جديد'),0.55);
-  s.sfx('ding',s.cue('يوم جديد'),0.7);
+  K.in(s,sub,'rise',s.cue('ليوم'),0.55);
+  s.sfx('ding',s.cue('جديد'),0.7);
   s.to(s.cam,{s:1.05},0,s.dur,'inOutSine');
 });
 
