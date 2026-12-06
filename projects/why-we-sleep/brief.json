@@ -1,0 +1,14 @@
+{
+  "title":"لماذا ننام؟ ماذا يفعل دماغك أثناء النوم؟",
+  "topic":"شرح علمي مبسط لوظيفة النوم وما يحدث في الدماغ أثناء مراحله",
+  "type":"science-explainer",
+  "audience":"جمهور عربي عام ومتابعو المحتوى العلمي القصير",
+  "goal":"توضيح أن النوم عملية دماغية نشطة تنظمها الساعة البيولوجية وضغط النوم، وتشارك مراحله في الذاكرة وتنظيم النشاط العصبي",
+  "tone":"فضولي، علمي مبسط، مدهش وهادئ",
+  "platform":{"w":1080,"h":1920,"fps":30},
+  "palette":{"bg":"#21172E","bg2":"#39264D","primary":"#B6A0F7","accent":"#FFC36B","text":"#F7F1FF","muted":"#C2B4D3","good":"#6ED6C1","bad":"#F07886"},
+  "visual_concept":"رحلة داخل مرصد عصبي ليلي: الدماغ مدينة مضيئة لا تتوقف، تتحول إشارات النهار إلى موجات نوم، ثم إلى مسارات ذاكرة وأحلام. تتغير اللقطات بين ساعة الجسم ومقطع الدماغ ومشهد الأحلام",
+  "signature_motifs":["مرصد عصبي ليلي","موجات كهربائية بطيئة تتحول إلى نبضات ذاكرة","جسر بين الحُصين والقشرة المخية","نافذة أحلام تتحرك داخل الدماغ"],
+  "techniques":{"backgrounds":["gradient","beams","waves"],"transitions":["blinds","flash","stripes"],"motions":["brain-reveal","circadian-dial","adenosine-stack","slow-wave-pulse","memory-replay","dream-window","synapse-rebalance","neural-trace"]},
+  "music":{"mood":"curious-cinematic-gentle-build","seed":41,"volume":0.42}
+}
