@@ -55,6 +55,12 @@
     const sync = o.sync ? s.words.slice(o.range ? o.range[0] : 0, o.range ? o.range[1] : undefined) : null;
     const box = s.el('div', { x: o.x == null ? W / 2 : o.x, y: o.y == null ? H / 2 : o.y, w: o.width || W - 160, css: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: (o.gapY || 14) + 'px ' + (o.gapX || 22) + 'px', direction: 'rtl' } });
     const spans = words.map((wd, i) => {
+      if (o.from === 'mask') {
+        const sz = wd.size || o.size || 90, wrap = s.el('span', { flow: true, parent: box, css: { display: 'inline-block', overflow: 'hidden', padding: '0.14em 0.08em' } });
+        const inner = s.el('span', { flow: true, parent: wrap, text: wd.w || wd, css: { display: 'inline-block', fontSize: sz + 'px', fontWeight: o.weight || 900, color: (o.hi && o.hi.includes(i) ? o.hiColor || 'var(--accent)' : wd.color || o.color || 'var(--text)'), lineHeight: 1.25 } });
+        const at = sync && sync[i] ? sync[i].start : (o.at || 0) + i * (o.gap == null ? 0.13 : o.gap);
+        s.from(inner, { y: sz * 1.5 }, at, o.dur || 0.75, 'outQuart'); return inner;
+      }
       const sp = s.el('span', { flow: true, parent: box, text: wd.w || wd, css: { display: 'inline-block', fontSize: (wd.size || o.size || 90) + 'px', fontWeight: o.weight || 900, color: (o.hi && o.hi.includes(i) ? o.hiColor || 'var(--accent)' : wd.color || o.color || 'var(--text)'), lineHeight: 1.25, textShadow: o.shadow || 'none' } });
       const at = sync && sync[i] ? sync[i].start : (o.at || 0) + i * (o.gap == null ? 0.13 : o.gap);
       K.in(s, sp, o.from || 'rise', at, o.dur);
@@ -242,7 +248,7 @@
   K.bgKinds = ['gradient', 'grid', 'particles', 'rings', 'waves', 'beams', 'hex'];
   K.bg = (s, kind = 'gradient', o = {}) => {
     use('bg', kind);
-    const c1 = o.c1 || pal.primary, c2 = o.c2 || pal.accent, rnd = R('bg' + kind + s.id), box = s.el('div', { parent: s.root, x: W / 2, y: H / 2, w: W, h: H, qa: false, css: { overflow: 'hidden' } });
+    const c1 = o.c1 || pal.primary, c2 = o.c2 || pal.accent, rnd = R('bg' + kind + s.id), box = s.el('div', { parent: s.root, x: W / 2, y: H / 2, w: W, h: H, qa: 'tree', css: { overflow: 'hidden' } });
     s.root.insertBefore(box, s.cam);
     if (o.base) s.bgcolor(o.base);
     if (kind === 'gradient') {
@@ -315,4 +321,68 @@
     return box;
   };
   K.progressBar = (o = {}) => { const G = MF.G, b = G.el('div', { anchor: [0, 0], x: 0, y: o.y || 0, w: 0, h: o.h || 8, qa: false, css: { background: o.color || pal.accent } }); G.to(b, { w: W }, 0, MF.total, 'linear'); return b; };
+  /* ================= v2: continuity, reveals, camera ================= */
+  K.linkKinds = ['push', 'zoom', 'fade', 'rise', 'flip'];
+  /** Continuous scene link: outgoing and incoming scenes MOVE together (no cover panel). Call after all scenes exist. */
+  K.link = (kind, i, dur = 0.8, o = {}) => {
+    const G = MF.G, out = MF.scenes[i - 1], inc = MF.scenes[i];
+    if (!out || !inc) { MF.warn('link: bad scene index ' + i); return; }
+    use('link', kind);
+    const B = inc.start, h = dur / 2, a = B - h, e = o.ease || 'inOutCubic', X = W / 2, Y = H / 2, ro = out.rootEl, ri = inc.rootEl;
+    out.visTo = Math.max(out.visTo, B + h); inc.visFrom = Math.min(inc.visFrom, B - h);
+    if (o.sfx !== false) MF.sfx(o.sfx || 'whoosh', a + 0.05, o.gain || 0.7);
+    if (kind === 'push') {
+      const sg = o.dir === 'r' || o.dir === 'd' ? -1 : 1, ax = o.dir === 'u' || o.dir === 'd' ? 'y' : 'x', D = ax === 'x' ? W : H, C = ax === 'x' ? X : Y;
+      G.to(ro, { [ax]: C - sg * D * 0.45, o: 0.55 }, a, dur, e); G.fromTo(ri, { [ax]: C + sg * D }, { [ax]: C }, a, dur, e);
+    } else if (kind === 'zoom') {
+      G.to(ro, { s: 1.35, o: 0, blur: 10 }, a, dur, e); G.fromTo(ri, { s: 0.78, o: 0, blur: 10 }, { s: 1, o: 1, blur: 0 }, a, dur, e);
+    } else if (kind === 'fade') {
+      G.to(ro, { o: 0, blur: 6 }, a, dur, 'inOutSine'); G.fromTo(ri, { o: 0, blur: 6 }, { o: 1, blur: 0 }, a, dur, 'inOutSine');
+    } else if (kind === 'rise') {
+      G.to(ro, { y: Y - H * 0.3, o: 0 }, a, dur, e); G.fromTo(ri, { y: Y + H * 0.3, o: 0 }, { y: Y, o: 1 }, a, dur, e);
+    } else if (kind === 'flip') {
+      G.to(ro, { ry: -80, o: 0 }, a, dur, e); G.fromTo(ri, { ry: 80, o: 0 }, { ry: 0, o: 1 }, a, dur, e);
+    } else MF.warn('unknown link ' + kind);
+  };
+  K.sparks = (s, o = {}) => {
+    use('motion', 'sparks');
+    const n = o.n || 12, rnd = R('sp' + (o.x || 0) + (o.y || 0) + (o.at || 0)), cx = o.x == null ? W / 2 : o.x, cy = o.y == null ? H / 2 : o.y, col = o.color || pal.accent, rr = o.r || 260;
+    const P = Array.from({ length: n }, () => [rnd() * 6.283, 0.55 + rnd() * 0.45, 5 + rnd() * 9]);
+    const sv = s.svg(W, H, P.map((p) => `<circle r="${p[2]}" fill="${col}" opacity="0"/>`).join(''), { x: W / 2, y: H / 2, w: W, h: H, qa: false }), cs = [...sv.querySelectorAll('circle')];
+    s.custom((p) => cs.forEach((c, i) => { const q = MF.ease.outCubic(p), d = rr * P[i][1] * q; c.setAttribute('cx', cx + Math.cos(P[i][0]) * d); c.setAttribute('cy', cy + Math.sin(P[i][0]) * d); c.setAttribute('r', P[i][2] * (1 - p)); c.setAttribute('opacity', p <= 0 || p >= 1 ? 0 : 1 - p * p); }), o.at || 0, o.dur || 0.9, 'linear');
+    return sv;
+  };
+  K.revealKinds = ['draw', 'scan', 'flicker', 'burst'];
+  /** Icon/element reveal styles beyond K.in: draw (stroke draws itself), scan (wipe), flicker (neon on), burst (pop + ring + sparks). */
+  K.reveal = (s, el, kind = 'draw', at = 0, dur = 0.9, o = {}) => {
+    use('motion', 'reveal:' + kind);
+    if (kind === 'draw') { s.from(el, { dash: 0 }, at, dur, 'inOutCubic'); s.from(el, { o: 0 }, at, Math.min(0.2, dur * 0.3), 'linear'); }
+    else if (kind === 'scan') { const side = o.side || 'right'; s.custom((p) => { el.style.clipPath = p >= 1 ? 'none' : side === 'right' ? `inset(0 0 0 ${(1 - p) * 100}%)` : `inset(0 ${(1 - p) * 100}% 0 0)`; }, at, dur, 'outCubic'); }
+    else if (kind === 'flicker') s.custom((p) => { const q = K.rng('fl' + MF.id + Math.round(p * 24)); el._s.o = p <= 0 ? 0 : p >= 1 ? 1 : q() < 0.25 + p * 0.7 ? 1 : 0.1; MF.paint(el); }, at, dur, 'linear');
+    else if (kind === 'burst') { K.in(s, el, 'popHard', at, dur * 0.7); const x = el._init.x, y = el._init.y, sz = Math.max(el._init.w || 200, 160); K.pulse(s, { x, y, size: sz * 1.3, color: o.color || pal.accent, at, dur }); K.sparks(s, { x, y, color: o.color || pal.accent, at, r: sz * 1.1, n: o.n || 12 }); }
+    else MF.warn('unknown reveal ' + kind);
+    return el;
+  };
+  K.float = (s, el, o = {}) => {
+    use('motion', 'float');
+    const A = o.amp || 14, sp = o.speed || 1.3, ph = o.phase || 0, ax = o.axis || 'y';
+    s.tick((lt) => { el._s[ax] = (el._seg[ax] ? el._s[ax] : el._init[ax]) + Math.sin(lt * sp + ph) * A; if (o.rot) el._s.r = (el._seg.r ? el._s.r : el._init.r) + Math.sin(lt * sp * 0.8 + ph) * o.rot; MF.paint(el); });
+    return el;
+  };
+  K.camKinds = ['push', 'pull', 'panL', 'panR', 'drift'];
+  K.cam = (s, kind = 'push', amt = 0.08) => {
+    use('camera', kind); const c = s.cam, X = W / 2, Y = H / 2;
+    if (kind === 'push') s.to(c, { s: 1 + amt }, 0, s.dur, 'inOutSine');
+    else if (kind === 'pull') s.fromTo(c, { s: 1 + amt }, { s: 1 }, 0, s.dur, 'inOutSine');
+    else if (kind === 'panL') s.fromTo(c, { x: X + amt * W, s: 1 + amt * 1.6 }, { x: X - amt * W, s: 1 + amt * 1.6 }, 0, s.dur, 'inOutSine');
+    else if (kind === 'panR') s.fromTo(c, { x: X - amt * W, s: 1 + amt * 1.6 }, { x: X + amt * W, s: 1 + amt * 1.6 }, 0, s.dur, 'inOutSine');
+    else if (kind === 'drift') s.drive(c, (lt) => ({ x: X + Math.sin(lt * 0.45) * amt * W * 0.5, y: Y + Math.cos(lt * 0.37) * amt * H * 0.3, s: 1 + amt * 0.8 }));
+    else MF.warn('unknown cam ' + kind);
+  };
+  const lin = (n, a, b, i) => (n === 1 ? (a + b) / 2 : a + (i * (b - a)) / (n - 1));
+  K.pos = {
+    row: (n, o = {}) => Array.from({ length: n }, (_, i) => ({ x: lin(n, (o.x == null ? W / 2 : o.x) - (o.w || W - 200) / 2, (o.x == null ? W / 2 : o.x) + (o.w || W - 200) / 2, i), y: o.y == null ? H / 2 : o.y })),
+    col: (n, o = {}) => Array.from({ length: n }, (_, i) => ({ x: o.x == null ? W / 2 : o.x, y: lin(n, (o.y == null ? H / 2 : o.y) - (o.h || 800) / 2, (o.y == null ? H / 2 : o.y) + (o.h || 800) / 2, i) })),
+    grid: (n, o = {}) => { const cols = o.cols || 3, rows = Math.ceil(n / cols), cx = o.x == null ? W / 2 : o.x, cy = o.y == null ? H / 2 : o.y, w = o.w || 900, h = o.h || 900; return Array.from({ length: n }, (_, i) => ({ x: lin(cols, cx - w / 2, cx + w / 2, i % cols), y: lin(rows, cy - h / 2, cy + h / 2, Math.floor(i / cols)) })); },
+  };
 })();

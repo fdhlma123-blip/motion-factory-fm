@@ -91,12 +91,13 @@
       for (const k of PROPS) if (o[k] !== undefined) st[k] = o[k];
       d._init = Object.assign({}, st); d._s = Object.assign({}, st); d._seg = {};
       d.classList.add('mf');
-      if (o.qa === false) d.dataset.qaIgnore = '1';
+      if (o.qa === false) d.dataset.qaIgnore = '1'; if (o.qa === 'tree') d.dataset.qaTree = '1';
       if (!o.flow) { d.style.position = 'absolute'; d.style.left = '0'; d.style.top = '0'; }
       d.style.transformOrigin = `${a[0] * 100}% ${a[1] * 100}%`;
       d.style.boxSizing = 'border-box';
       paint(d); c.els.push(d); return d;
     };
+    c.reg = reg;
     c.el = (tag = 'div', o = {}) => {
       const d = document.createElement(tag);
       if (o.cls) d.className = o.cls;
@@ -115,7 +116,7 @@
       (o.parent || c.cam || root).appendChild(d);
       return reg(d, Object.assign({ w, h }, o));
     };
-    const lastVal = (d, k) => { const g = d._seg[k]; return g && g.length ? g[g.length - 1].v1 : d._init[k]; };
+    const lastVal = (d, k) => { const g = d._seg[k]; const v = g && g.length ? g[g.length - 1].v1 : d._init[k]; return v == null && k === 'dash' ? 1 : v; };
     c.last = lastVal;
     const add = (d, props, from, at, dur, e) => {
       for (const k in props) {
@@ -169,15 +170,18 @@
     root.className = 'mf-scene'; root.dataset.id = id; root.style.background = 'var(--bg)';
     document.getElementById('stage').appendChild(root);
     const s = makeCtx(root, a, b); s.id = id; s.index = MF.scenes.length;
-    s.cam = s.el('div', { parent: root, x: MF.W / 2, y: MF.H / 2, w: MF.W, h: MF.H, qa: false });
+    s.cam = s.el('div', { parent: root, x: MF.W / 2, y: MF.H / 2, w: MF.W, h: MF.H });
     s.words = MF.T.words.filter((w) => w.start >= a - 1e-3 && w.start < b).map((w) => Object.assign({}, w, { start: w.start - a, end: w.end - a }));
     s.lines = L.filter((l) => l.start >= a - 1e-3 && l.start < b).map((l) => Object.assign({}, l, { start: l.start - a, end: l.end - a }));
+    s.visFrom = a; s.visTo = b;
+    s.rootEl = MF.G.reg(root, { x: MF.W / 2, y: MF.H / 2, w: MF.W, h: MF.H });
     s.bgcolor = (css) => { root.style.background = css; };
     MF.scenes.push(s);
     try { build(s, MF.K); } catch (e) { MF.warn(`scene ${id} threw: ${e && e.message}`); console.error(e); }
     return s;
   };
   MF.sceneStart = (i) => (MF.scenes[i] ? MF.scenes[i].start : 0);
+  MF.sceneEnd = (i) => (MF.scenes[i] ? MF.scenes[i].end : MF.total);
 
   /* ---------- audio cues ---------- */
   MF.sfx = (kind, t, gain = 1) => { MF.use('sfx', kind); MF.sfxCues.push({ kind, t, gain }); };
@@ -186,7 +190,7 @@
   MF.seek = (t) => {
     t = clamp(t, 0, MF.total); MF.t = t;
     for (const s of MF.scenes) {
-      const vis = t >= s.start - 1e-6 && (t < s.end - 1e-6 || (s.end >= MF.total - 1e-6 && t <= s.end + 1e-6));
+      const vis = t >= s.visFrom - 1e-6 && (t < s.visTo - 1e-6 || (s.visTo >= MF.total - 1e-6 && t <= s.visTo + 1e-6));
       if (vis !== s.visible) { s.root.style.display = vis ? 'block' : 'none'; s.visible = vis; }
       if (vis) run(s, t);
     }
@@ -196,12 +200,12 @@
   /* ---------- QA (layout) ---------- */
   MF.qa = () => {
     const issues = [], W = MF.W, H = MF.H;
-    const eff = (n) => { let o = 1; while (n && n.nodeType === 1) { o *= parseFloat(getComputedStyle(n).opacity || '1'); if (n.dataset && n.dataset.qaIgnore) return 0; n = n.parentElement; } return o; };
+    const eff = (n) => { let o = 1; while (n && n.nodeType === 1) { o *= parseFloat(getComputedStyle(n).opacity || '1'); if (n.dataset && n.dataset.qaTree) return 0; n = n.parentElement; } return o; };
     const texts = [];
     document.querySelectorAll('#stage .mf').forEach((n) => {
       const sc = n.closest('.mf-scene'); if (sc && sc.style.display === 'none') return;
       const r = n.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return;
-      if (eff(n) < 0.2) return;
+      if (n.dataset.qaIgnore || eff(n) < 0.2) return;
       const hasText = n.children.length === 0 && n.textContent.trim().length > 0;
       if (hasText || n.tagName.toLowerCase() === 'svg') {
         if (r.left < -40 || r.right > W + 40 || r.top < -40 || r.bottom > H + 40) {

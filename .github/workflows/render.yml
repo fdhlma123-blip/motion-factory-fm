@@ -15,6 +15,10 @@ on:
         description: "Fast low-res preview"
         type: boolean
         default: false
+      motionblur:
+        description: "Motion blur (3x render time, smoother look)"
+        type: boolean
+        default: true
   push:
     branches: [main]
     paths: ["projects/**", "engine/**", "scripts/**"]
@@ -84,11 +88,13 @@ jobs:
         env:
           FORMAT: ${{ github.event.inputs.format || '9x16' }}
           PREVIEW: ${{ github.event.inputs.preview }}
+          MBLUR: ${{ github.event.inputs.motionblur || 'true' }}
         run: |
           set +e; FAIL=0
           for P in ${{ steps.proj.outputs.list }}; do
             EXTRA=""; [ "$PREVIEW" = "true" ] && EXTRA="--preview"
-            node scripts/build.mjs "$P" --format "$FORMAT" $EXTRA || FAIL=1
+            BLUR=""; [ "$PREVIEW" != "true" ] && [ "$MBLUR" = "true" ] && BLUR="--motionblur 3"
+            node scripts/build.mjs "$P" --format "$FORMAT" $EXTRA $BLUR || FAIL=1
             node scripts/verify.mjs "$P" --format "$FORMAT" $EXTRA || FAIL=1
           done
           exit $FAIL

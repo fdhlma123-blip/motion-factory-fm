@@ -10,9 +10,9 @@ MF.scene({ line: 'hook' }, (s, K) => {
   K.in(s, badge, 'popHard', t, 0.6); s.sfx('hit', t, 0.9);
   K.pulse(s, { x: 540, y: 700, size: 320, color: C.bad, at: t, dur: 1.2 });
   s.to(globe, { o: 0.25, blur: 3 }, t, 0.6);
-  const title = K.text(s, 'الإنترنت يختفي؟', { x: 540, y: 1220, size: 118, color: C.accent, weight: 900, width: 960 });
-  K.in(s, title, 'blur', s.cue('الإنترنت'), 0.7);
-  s.to(s.cam, { s: 1.08 }, 0, s.dur, 'inOutSine');
+  K.kinetic(s, { words: [{ w: 'الإنترنت' }, { w: 'يختفي؟' }], from: 'mask', x: 540, y: 1220, size: 118, color: C.accent, hi: [1], hiColor: '#fff', at: s.cue('الإنترنت'), gap: 0.3 });
+  K.float(s, globe, { amp: 10, speed: 1.1 });
+  K.cam(s, 'push', 0.08);
 });
 
 MF.scene({ line: 'network' }, (s, K) => {
@@ -23,7 +23,7 @@ MF.scene({ line: 'network' }, (s, K) => {
   const lab = K.text(s, 'مليار إنسان متصل', { x: 540, y: 470, size: 62, color: C.muted, weight: 700 });
   K.in(s, lab, 'rise', 0.8);
   s.sfx('ding', s.cue('مليارات'), 0.6);
-  s.to(s.cam, { s: 1.07, y: MF.H / 2 - 20 }, 0, s.dur, 'inOutSine');
+  K.cam(s, 'panL', 0.03);
 });
 
 MF.scene({ line: 'money' }, (s, K) => {
@@ -32,7 +32,8 @@ MF.scene({ line: 'money' }, (s, K) => {
   s.to(card, { ry: 0, o: 1 }, 0.1, 0.9, 'outBack');
   s.el('div', { parent: card, x: 100, y: 130, w: 96, h: 70, qa: false, css: { borderRadius: '14px', background: 'linear-gradient(135deg,#ffd987,#d9a441)' } });
   K.text(s, '•••• •••• •••• 4821', { parent: card, x: 320, y: 300, size: 46, weight: 700, color: '#fff', nowrap: true, css: { direction: 'ltr' } });
-  K.icon(s, 'landmark', { parent: card, x: 560, y: 80, size: 80, color: '#fff' });
+  K.reveal(s, K.icon(s, 'landmark', { parent: card, x: 560, y: 80, size: 80, color: '#fff' }), 'draw', 0.6, 0.9);
+  K.float(s, card, { amp: 9, speed: 1.4 });
   const t = s.cue('تتجمد');
   s.to(card, { bright: 0.4, blur: 3 }, t, 0.5);
   const x = K.iconBadge(s, 'x', { x: 540, y: 620, size: 230, shape: 'circle', fill: `linear-gradient(145deg, ${C.bad}, #8a1630)` });
@@ -54,6 +55,7 @@ MF.scene({ line: 'travel' }, (s, K) => {
     const dx = 2 * q * (P1[0] - P0[0]) + 2 * p * (P2[0] - P1[0]), dy = 2 * q * (P1[1] - P0[1]) + 2 * p * (P2[1] - P1[1]);
     Object.assign(plane._s, { x, y, r: (Math.atan2(dy, dx) * 180) / Math.PI + 45 }); MF.paint(plane);
   }, 0.3, s.dur - 1.2, 'inOutSine');
+  K.cam(s, 'drift', 0.05);
   const t0 = s.cue('تتأخر');
   [['الرحلة ٢٠١ — تأخير', C.accent], ['الرحلة ٣٥٨ — ملغاة', C.bad], ['الرحلة ٧٤٤ — تأخير', C.accent]].forEach(([txt, col], i) => {
     const row = K.card(s, { x: 540, y: 1030 + i * 140, w: 800, h: 108, radius: 28 });
@@ -69,7 +71,8 @@ MF.scene({ line: 'people' }, (s, K) => {
   K.in(s, phone, 'rise', 0.1, 0.8);
   const sc = phone.screen;
   const ic = K.icon(s, 'wifi-off', { parent: sc, x: 186, y: 330, size: 170, color: C.bad, glow: C.bad });
-  K.in(s, ic, 'pop', 0.7);
+  K.reveal(s, ic, 'flicker', 0.7, 0.9);
+  K.float(s, phone, { amp: 12, speed: 1.2 });
   K.text(s, 'لا يوجد اتصال', { parent: sc, x: 186, y: 480, size: 40, weight: 800, color: '#fff', width: 330 });
   K.orbit(s, ['message-circle', 'mail', 'globe', 'users', 'search', 'play'], { x: 540, y: 780, r: 400, tilt: 0.5, size: 120, speed: 0.6, appearAt: 0.4 });
   s.sfx('pop', 0.7, 0.8);
@@ -80,19 +83,18 @@ MF.scene({ line: 'end' }, (s, K) => {
   const thread = K.path(s, 'M540,140 C760,380 320,640 540,900', { color: C.good, width: 9, dash: 0 });
   s.to(thread, { dash: 1 }, 0.2, 1.5, 'inOutCubic');
   const wifi = K.icon(s, 'wifi', { x: 540, y: 1040, size: 320, color: C.good, glow: C.good });
-  K.in(s, wifi, 'elastic', 1.5, 1.0); s.sfx('ding', 1.5, 0.8);
-  K.pulse(s, { x: 540, y: 1040, size: 340, color: C.good, at: 1.6, dur: 1.4 });
+  K.reveal(s, wifi, 'burst', 1.5, 1.1, { color: C.good }); s.sfx('ding', 1.5, 0.8);
   const t = s.cue('خيط');
   const tx = K.text(s, 'خيط واحد', { x: 540, y: 1290, size: 130, color: C.accent, weight: 900 });
   K.in(s, tx, 'zoom', t, 0.7);
-  s.to(s.cam, { s: 1.06 }, 0, s.dur, 'inOutSine');
+  K.cam(s, 'pull', 0.06);
 });
 
-/* transitions between scenes — each one different */
-K.transition('wipe', MF.sceneStart(1), 0.6, { dir: 'l', color: C.primary, color2: C.accent });
+/* continuity: half of the boundaries are CONTINUOUS links (scenes move together), the rest are punctuation overlays */
+K.link('push', 1, 0.9, { dir: 'l' });
 K.transition('glitch', MF.sceneStart(2), 0.5);
-K.transition('iris', MF.sceneStart(3), 0.8, { color: C.bad });
+K.link('zoom', 3, 0.9);
 K.transition('flash', MF.sceneStart(4), 0.5);
-K.transition('wipe', MF.sceneStart(5), 0.7, { dir: 'u', color: C.good, color2: C.primary });
+K.link('rise', 5, 0.9);
 K.subtitles({ y: 1600 });
 K.progressBar({ y: 0 });

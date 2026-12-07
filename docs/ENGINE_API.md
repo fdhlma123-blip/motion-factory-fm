@@ -43,6 +43,23 @@ Easing: `linear inQuad outQuad inOutQuad inCubic outCubic inOutCubic outQuart in
 **انتقالات** (بين المشاهد، بعد تعريفها جميعًا): `K.transition(kind, MF.sceneStart(i), dur, {dir,color,color2})` kinds: `wipe stripes blinds iris flash glitch`.
 **عام**: `K.subtitles({y,size,maxWords})` ترجمة متزامنة (استدعِها مرة واحدة في النهاية) · `K.progressBar()` · `K.rng(seed)` عشوائي حتمي · `K.hexA(hex,alpha)` · `K.ar(n)` أرقام عربية · `K.safe`.
 
+## ربط المشاهد بحركة متصلة (v2)
+```js
+K.link('push'|'zoom'|'fade'|'rise'|'flip', i, dur, {dir})   // المشهد i-1 والمشهد i يتحركان معًا (بدون لوح تغطية)
+K.transition(...)                                            // لوح فوق المشهدين (علامة ترقيم) — للتنويع فقط
+```
+استدعِ هذه بعد تعريف كل المشاهد. `i` = فهرس المشهد الداخل (يبدأ من 1). **اجعل نصف الحدود على الأقل `K.link`** لإحساس فيديو واحد متصل.
+حركة تبدأ قبل الحد: ابدأ حركة خروج العناصر في آخر `0.4s` من المشهد (`K.out`) وادخل العناصر الجديدة بعد بداية المشهد التالي بـ`0.1s`.
+
+## ظهور العناصر (v2)
+`K.reveal(s,el,kind,at,dur,{color})` kinds: `draw` (الأيقونة ترسم نفسها) · `scan` (كشف بمسح) · `flicker` (إضاءة نيون متقطعة) · `burst` (ظهور + حلقة + شرارات).
+`K.sparks(s,{x,y,n,color,at,r})` · `K.float(s,el,{amp,speed,rot,axis})` حركة طفو مستمرة تمنع الجمود · `K.in` kinds تشمل الآن `draw`.
+`K.kinetic(..., from:'mask')` كلمات تصعد من خلف قناع (مظهر احترافي للعناوين).
+
+## كاميرا وتخطيط (v2)
+`K.cam(s,'push'|'pull'|'panL'|'panR'|'drift', amt)` · `K.pos.row(n,{x,y,w})` · `K.pos.col(n,{x,y,h})` · `K.pos.grid(n,{cols,x,y,w,h})` ترجع `[{x,y}]` لتوزيع عناصر بدون حساب يدوي.
+**عنصر يمتد عبر المشاهد**: أنشئه على `MF.G` (مثلًا `K.shape(MF.G,'circle',{...})`) وحرّكه بأزمنة مطلقة `MF.G.to(el,{x,y},absTime,dur)`؛ استخدم `MF.sceneStart(i)` لمعرفة الحدود.
+
 ## أنماط مهمة
 ```js
 const t = s.cue('الإنترنت');                       // زمن نطق الكلمة

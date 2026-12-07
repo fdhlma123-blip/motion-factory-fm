@@ -1,5 +1,5 @@
 // Build one project: validate -> voice -> page -> audio mix -> frame capture -> mp4.
-// Usage: node scripts/build.mjs <id> [--format 9x16|16x9|1x1] [--silent] [--preview]
+// Usage: node scripts/build.mjs <id> [--format 9x16|16x9|1x1] [--silent] [--preview] [--motionblur 3]
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -15,6 +15,7 @@ if (!id) { console.error('usage: build.mjs <id> [--format 9x16] [--silent] [--pr
 const FORMATS = { '9x16': [1080, 1920], '16x9': [1920, 1080], '1x1': [1080, 1080] };
 const fmt = opt('format', '9x16'); if (!FORMATS[fmt]) { console.error('bad --format'); process.exit(2); }
 const [W, H] = FORMATS[fmt], FPS = 30, preview = flag('preview'), silent = flag('silent');
+const MB = Math.max(1, Math.min(6, parseInt(opt('motionblur', '1'), 10) || 1)); // sub-frames per frame (temporal blur)
 const dir = path.join(root, 'projects', id), bdir = path.join(dir, '.build'), qdir = path.join(dir, 'qa'), odir = path.join(dir, 'output');
 for (const d of [bdir, qdir, odir]) fs.mkdirSync(d, { recursive: true });
 
@@ -74,14 +75,14 @@ mixAudio(dir, info.cues, brief, timing.total, mix);
 
 /* ---- 5. frames -> mp4 ---- */
 const out = path.join(odir, `${id}-${fmt}${preview ? '-preview' : ''}.mp4`);
-const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', preview ? 'veryfast' : 'medium', '-crf', preview ? '28' : '17', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', String(timing.total), out], { stdio: ['pipe', 'inherit', 'inherit'] });
+const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS * MB), '-c:v', 'mjpeg', '-i', '-', '-i', mix, '-map', '0:v', '-map', '1:a', ...(MB > 1 ? ['-vf', `tmix=frames=${MB},select='eq(mod(n,${MB}),${MB - 1})',setpts=${MB}*PTS`] : []), '-c:v', 'libx264', '-preset', preview ? 'veryfast' : 'medium', '-crf', preview ? '28' : '17', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', String(timing.total), out], { stdio: ['pipe', 'inherit', 'inherit'] });
 const done = new Promise((res, rej) => { ff.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg exit ' + c)))); ff.stdin.on('error', () => {}); });
-const N = Math.ceil(timing.total * FPS), t0 = Date.now();
+const N = Math.ceil(timing.total * FPS) * MB, t0 = Date.now();
 for (let i = 0; i < N; i++) {
-  await page.evaluate((t) => MF.seek(t), i / FPS);
+  await page.evaluate((t) => MF.seek(t), i / (FPS * MB));
   const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
   if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
-  if (i % 90 === 0) console.log(`frame ${i}/${N}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+  if (i % (90 * MB) === 0) console.log(`frame ${i}/${N}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 }
 ff.stdin.end(); await done; await browser.close();
 console.log('✓ rendered', path.relative(root, out), ((Date.now() - t0) / 1000).toFixed(0) + 's');
