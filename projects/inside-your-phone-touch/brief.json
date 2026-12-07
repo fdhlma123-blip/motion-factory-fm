@@ -1,0 +1,32 @@
+{
+  "title": "ماذا يحدث داخل هاتفك عندما تلمس الشاشة؟",
+  "topic": "رحلة اللمسة من شاشة الهاتف إلى وحدة التحكم ونظام التشغيل ثم ظهور الاستجابة",
+  "type": "3d-tech-explainer",
+  "audience": "جمهور عربي عام على تيك توك وريلز",
+  "goal": "شرح آلية عمل شاشة اللمس السعوية ومسار الحدث حتى تحديث الصورة",
+  "tone": "فضولي، بصري، واضح، سريع",
+  "platform": { "w": 1080, "h": 1920, "fps": 30 },
+  "palette": {
+    "bg": "#080d12",
+    "bg2": "#17232b",
+    "primary": "#35d6c4",
+    "accent": "#ff9f43",
+    "text": "#f4f7f5",
+    "muted": "#9aadb0",
+    "good": "#a4e66e",
+    "bad": "#ff657a"
+  },
+  "visual_concept": "رحلة مجهرية ثلاثية الأبعاد تبدأ من طرف الإصبع، ثم تنفذ عبر طبقات شاشة شفافة وشبكة استشعار، لتتحول إلى إحداثيات تسافر إلى وحدة التحكم ونظام التشغيل، قبل أن تعود كضوء وبكسلات إلى الشاشة. العنصر البصري الرابط هو نبضة لمسة بلون فيروزي تتحول تدريجيًا من موجة إلى إحداثيات ثم إلى بكسلات.",
+  "signature_motifs": [
+    "نبضة لمس فيروزية تتحول إلى إحداثيات",
+    "طبقات شاشة زجاجية عائمة ومتباعدة",
+    "مربعات بكسل تعيد بناء الصورة"
+  ],
+  "techniques": {
+    "backgrounds": ["waves", "beams", "hex", "gradient"],
+    "transitions": ["blinds", "stripes", "iris"],
+    "motions": ["capacitive-grid", "layer-explode", "coordinate-trace", "event-routing", "interface-response", "pixel-reassembly", "depth-parallax", "signal-pulse"],
+    "visual_language": ["macro-to-micro", "exploded-view", "signal-journey", "pixel-build"]
+  },
+  "music": { "mood": "curious-electronic", "seed": 23, "volume": 0.42 }
+}
