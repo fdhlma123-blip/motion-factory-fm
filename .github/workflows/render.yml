@@ -36,7 +36,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -93,7 +93,7 @@ jobs:
           set +e; FAIL=0
           for P in ${{ steps.proj.outputs.list }}; do
             EXTRA=""; [ "$PREVIEW" = "true" ] && EXTRA="--preview"
-            BLUR=""; [ "$PREVIEW" != "true" ] && [ "$MBLUR" = "true" ] && BLUR="--motionblur 3"
+            BLUR=""; [ "$PREVIEW" != "true" ] && [ "$MBLUR" = "true" ] && BLUR="--motionblur auto"
             node scripts/build.mjs "$P" --format "$FORMAT" $EXTRA $BLUR || FAIL=1
             node scripts/verify.mjs "$P" --format "$FORMAT" $EXTRA || FAIL=1
           done

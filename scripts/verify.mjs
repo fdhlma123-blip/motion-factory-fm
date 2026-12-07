@@ -43,6 +43,9 @@ B.pageErrors.forEach((e) => E('page error: ' + e));
 B.warnings.forEach((w) => (/^(missing-icon|scene|unknown)/.test(w) ? E(w) : Wn(w)));
 for (const l of B.layout) for (const i of l.issues) (i.type === 'overflow' ? E : Wn)(`layout ${i.type} @${l.t}s [${l.scene}] ${i.el || i.a + ' × ' + i.b}`);
 
+/* rhythm: slideshow detector (a new visual beat at least every ~1.6s) */
+for (const b of B.beats || []) { const need = Math.ceil(b.dur / 1.6); b.beats < need ? Wn(`slideshow-like scene "${b.id}": ${b.beats} visual beats in ${b.dur}s (need >= ${need}); add timed beats on spoken words`) : O(`rhythm ${b.id}: ${b.beats} beats`); }
+
 /* visual: blank / static scenes + contact sheet */
 const gray = (t) => { const r = run('ffmpeg', ['-v', 'error', '-ss', String(Math.max(0, t)), '-i', video, '-frames:v', '1', '-vf', 'scale=54:96,format=gray', '-f', 'rawvideo', '-'], 'buffer'); return r.stdout; };
 const stat = (b) => { let m = 0; for (const x of b) m += x; m /= b.length || 1; let v = 0; for (const x of b) v += (x - m) ** 2; return { mean: m, std: Math.sqrt(v / (b.length || 1)) }; };

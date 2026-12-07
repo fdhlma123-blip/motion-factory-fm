@@ -31,10 +31,32 @@
     outElastic: (t) => (t <= 0 ? 0 : t >= 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1),
     outBounce: bounce, spring: (t) => 1 - Math.exp(-6.5 * t) * Math.cos(11 * t),
   };
-  const ez = (n) => (typeof n === 'function' ? n : MF.ease[n] || MF.ease.outCubic);
+  const bezier = (x1, y1, x2, y2) => {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = (t) => ((ax * t + bx) * t + cx) * t, Y = (t) => ((ay * t + by) * t + cy) * t, dX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x; for (let i = 0; i < 8; i++) { const e = X(t) - x; if (Math.abs(e) < 1e-5) break; const d = dX(t); if (Math.abs(d) < 1e-6) break; t -= e / d; }
+      if (Math.abs(X(t) - x) > 1e-4) { let lo = 0, hi = 1; t = x; for (let i = 0; i < 30; i++) { const v = X(t); if (Math.abs(v - x) < 1e-5) break; if (v < x) lo = t; else hi = t; t = (lo + hi) / 2; } }
+      return Y(t);
+    };
+  };
+  MF.bezier = bezier;
+  Object.assign(MF.ease, { snap: bezier(0.16, 1, 0.3, 1), smooth: bezier(0.65, 0, 0.35, 1), swift: bezier(0.4, 0, 0.2, 1), overshoot: bezier(0.34, 1.56, 0.64, 1), anticip: bezier(0.68, -0.55, 0.27, 1.55) });
+  const ez = (n) => (typeof n === 'function' ? n : Array.isArray(n) ? bezier(...n) : MF.ease[n] || MF.ease.outCubic);
 
   /* ---------- element state + paint ---------- */
-  const DEF = { x: 0, y: 0, s: 1, sx: 1, sy: 1, r: 0, o: 1, blur: 0, rx: 0, ry: 0, w: null, h: null, dash: null, skew: 0, bright: 1 };
+  const DEF = { x: 0, y: 0, s: 1, sx: 1, sy: 1, r: 0, o: 1, blur: 0, rx: 0, ry: 0, w: null, h: null, dash: null, skew: 0, bright: 1, bx: 0, by: 0 };
+  let fid = 0;
+  function dirFilter(d) {
+    if (!d._f) {
+      const ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), f = document.createElementNS(ns, 'filter'), g = document.createElementNS(ns, 'feGaussianBlur'), id = 'mfb' + ++fid;
+      sv.setAttribute('width', '0'); sv.setAttribute('height', '0'); sv.style.position = 'absolute'; f.setAttribute('id', id);
+      ['x', 'y'].forEach((k) => f.setAttribute(k, '-25%')); ['width', 'height'].forEach((k) => f.setAttribute(k, '150%'));
+      f.appendChild(g); sv.appendChild(f); document.body.appendChild(sv); d._f = { id, g };
+    }
+    return d._f;
+  }
   const PROPS = Object.keys(DEF);
   function setDash(d, v) {
     if (!d._paths) {
@@ -51,9 +73,11 @@
     if (s.r) t += ` rotate(${s.r}deg)`;
     if (s.skew) t += ` skewX(${s.skew}deg)`;
     t += ` scale(${s.s * s.sx},${s.s * s.sy})`;
-    const f = (d._fx || '') + (s.blur > 0.05 ? ` blur(${s.blur}px)` : '') + (s.bright !== 1 ? ` brightness(${s.bright})` : '');
-    const key = t + '|' + s.o + '|' + f + '|' + s.w + '|' + s.h + '|' + s.dash;
+    let f = (d._fx || '') + (s.blur > 0.05 ? ` blur(${s.blur}px)` : '') + (s.bright !== 1 ? ` brightness(${s.bright})` : '');
+    const dirB = s.bx > 0.3 || s.by > 0.3;
+    const key = t + '|' + s.o + '|' + f + '|' + s.w + '|' + s.h + '|' + s.dash + '|' + (dirB ? s.bx + ',' + s.by : 0);
     if (d._k === key) return;
+    if (dirB) { const F = dirFilter(d); F.g.setAttribute('stdDeviation', `${s.bx.toFixed(1)} ${s.by.toFixed(1)}`); f += ` url(#${F.id})`; }
     d._k = key;
     d.style.transform = t;
     d.style.opacity = s.o;
@@ -180,6 +204,12 @@
     try { build(s, MF.K); } catch (e) { MF.warn(`scene ${id} threw: ${e && e.message}`); console.error(e); }
     return s;
   };
+  MF.beatInfo = () => MF.scenes.map((s) => {
+    const set = new Set(), add = (t) => { if (t >= s.start - 0.05 && t < s.end) set.add(Math.round((t - s.start) / 0.4)); };
+    for (const d of s.anim) for (const k in d._seg) { if (!['o', 's', 'x', 'y', 'sx', 'sy', 'dash', 'r', 'w', 'h', 'rx', 'ry'].includes(k)) continue; for (const g of d._seg[k]) add(g.t0); }
+    for (const u of s.customs) add(u.t0);
+    return { id: s.id, dur: +(s.end - s.start).toFixed(2), beats: set.size };
+  });
   MF.sceneStart = (i) => (MF.scenes[i] ? MF.scenes[i].start : 0);
   MF.sceneEnd = (i) => (MF.scenes[i] ? MF.scenes[i].end : MF.total);
 

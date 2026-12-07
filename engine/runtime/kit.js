@@ -22,9 +22,9 @@
     return s.el('div', Object.assign({}, o, { text: str, css: Object.assign({ fontSize: (o.size || 64) + 'px', fontWeight: o.weight || 800, color: o.color || 'var(--text)', width: o.width ? o.width + 'px' : 'auto', textAlign: o.align || 'center', lineHeight: o.lh || 1.3, whiteSpace: o.nowrap ? 'nowrap' : 'normal', letterSpacing: o.ls || 'normal', fontFamily: o.font || 'inherit', textShadow: o.shadow || 'none' }, o.css || {}) }));
   };
   const INS = {
-    pop: [{ s: 0.3, o: 0 }, 'outBack', 0.55], popHard: [{ s: 0, o: 0, r: -12 }, 'outBackHard', 0.6], rise: [{ y: 70, o: 0 }, 'outCubic', 0.6], fall: [{ y: -70, o: 0 }, 'outCubic', 0.6],
-    slideL: [{ x: -200, o: 0 }, 'outCubic', 0.6], slideR: [{ x: 200, o: 0 }, 'outCubic', 0.6], fade: [{ o: 0 }, 'linear', 0.4], blur: [{ blur: 22, o: 0, s: 1.15 }, 'outCubic', 0.6],
-    zoom: [{ s: 1.8, o: 0 }, 'outExpo', 0.7], flip: [{ rx: 90, o: 0 }, 'outBack', 0.7], spin: [{ r: -160, s: 0.2, o: 0 }, 'outBack', 0.8], elastic: [{ s: 0, o: 0 }, 'outElastic', 0.9],
+    pop: [{ s: 0.3, o: 0 }, 'overshoot', 0.5], popHard: [{ s: 0, o: 0, r: -12 }, 'outBackHard', 0.6], rise: [{ y: 90, o: 0 }, 'snap', 0.65], fall: [{ y: -90, o: 0 }, 'snap', 0.65],
+    slideL: [{ x: -240, o: 0, bx: 40 }, 'snap', 0.65], slideR: [{ x: 240, o: 0, bx: 40 }, 'snap', 0.65], fade: [{ o: 0 }, 'linear', 0.4], blur: [{ blur: 22, o: 0, s: 1.15 }, 'snap', 0.7],
+    zoom: [{ s: 1.8, o: 0, blur: 14 }, 'snap', 0.7], flip: [{ rx: 90, o: 0 }, 'outBack', 0.7], spin: [{ r: -160, s: 0.2, o: 0 }, 'outBack', 0.8], elastic: [{ s: 0, o: 0 }, 'outElastic', 0.9],
     wipeX: [{ sx: 0 }, 'outCubic', 0.5], wipeY: [{ sy: 0 }, 'outCubic', 0.5], draw: [{ dash: 0 }, 'inOutCubic', 0.9],
   };
   const REL = ['x', 'y'];
@@ -148,7 +148,7 @@
     return s.svg(W, H, `<path d="${d}" fill="${o.fill || 'none'}" stroke="${o.color || 'var(--primary)'}" stroke-width="${o.width || 8}" stroke-linecap="${o.cap || 'round'}" stroke-linejoin="round"/>`, Object.assign({ x: W / 2, y: H / 2, w: W, h: H, qa: false }, o));
   };
   K.connector = (ax, ay, bx, by, curve = 0.3) => { const mx = (ax + bx) / 2, my = (ay + by) / 2, dx = bx - ax, dy = by - ay; return `M${ax},${ay} Q${mx - dy * curve},${my + dx * curve} ${bx},${by}`; };
-  K.card = (s, o = {}) => s.el('div', Object.assign({}, o, { css: Object.assign({ borderRadius: (o.radius == null ? 36 : o.radius) + 'px', background: o.fill || 'linear-gradient(150deg, var(--bg2), rgba(255,255,255,0.05))', border: o.border || '2px solid rgba(255,255,255,0.10)', boxShadow: o.shadow || '0 24px 60px rgba(0,0,0,0.35)' }, o.css || {}) }));
+  K.card = (s, o = {}) => s.el('div', Object.assign({}, o, { css: Object.assign({ borderRadius: (o.radius == null ? 36 : o.radius) + 'px', background: o.fill || 'linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02) 40%), var(--bg2)', border: o.border || '1.5px solid rgba(255,255,255,0.14)', boxShadow: o.shadow || '0 30px 70px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.18)' }, o.css || {}) }));
   K.phone = (s, o = {}) => {
     use('device', 'phone');
     const w = o.w || 380, h = o.h || Math.round(w * 2.05), bz = Math.round(w * 0.035);
@@ -322,18 +322,19 @@
   };
   K.progressBar = (o = {}) => { const G = MF.G, b = G.el('div', { anchor: [0, 0], x: 0, y: o.y || 0, w: 0, h: o.h || 8, qa: false, css: { background: o.color || pal.accent } }); G.to(b, { w: W }, 0, MF.total, 'linear'); return b; };
   /* ================= v2: continuity, reveals, camera ================= */
-  K.linkKinds = ['push', 'zoom', 'fade', 'rise', 'flip'];
+  K.linkKinds = ['push', 'whip', 'zoom', 'fade', 'rise', 'flip'];
   /** Continuous scene link: outgoing and incoming scenes MOVE together (no cover panel). Call after all scenes exist. */
   K.link = (kind, i, dur = 0.8, o = {}) => {
     const G = MF.G, out = MF.scenes[i - 1], inc = MF.scenes[i];
     if (!out || !inc) { MF.warn('link: bad scene index ' + i); return; }
     use('link', kind);
-    const B = inc.start, h = dur / 2, a = B - h, e = o.ease || 'inOutCubic', X = W / 2, Y = H / 2, ro = out.rootEl, ri = inc.rootEl;
+    const B = inc.start, h = dur / 2, a = B - h, e = o.ease || 'smooth', X = W / 2, Y = H / 2, ro = out.rootEl, ri = inc.rootEl;
     out.visTo = Math.max(out.visTo, B + h); inc.visFrom = Math.min(inc.visFrom, B - h);
     if (o.sfx !== false) MF.sfx(o.sfx || 'whoosh', a + 0.05, o.gain || 0.7);
-    if (kind === 'push') {
-      const sg = o.dir === 'r' || o.dir === 'd' ? -1 : 1, ax = o.dir === 'u' || o.dir === 'd' ? 'y' : 'x', D = ax === 'x' ? W : H, C = ax === 'x' ? X : Y;
-      G.to(ro, { [ax]: C - sg * D * 0.45, o: 0.55 }, a, dur, e); G.fromTo(ri, { [ax]: C + sg * D }, { [ax]: C }, a, dur, e);
+    if (kind === 'push' || kind === 'whip') {
+      const sg = o.dir === 'r' || o.dir === 'd' ? -1 : 1, ax = o.dir === 'u' || o.dir === 'd' ? 'y' : 'x', D = ax === 'x' ? W : H, C = ax === 'x' ? X : Y, whip = kind === 'whip', pk = o.blur == null ? (whip ? 110 : 55) : o.blur, bp = ax === 'x' ? 'bx' : 'by';
+      G.to(ro, { [ax]: C - sg * D * (whip ? 1 : 0.45), o: whip ? 1 : 0.55 }, a, dur, e); G.fromTo(ri, { [ax]: C + sg * D }, { [ax]: C }, a, dur, e);
+      if (pk > 0) G.custom((p) => { const v = Math.sin(Math.PI * p) * pk; for (const r of [ro, ri]) { r._s[bp] = v; MF.paint(r); } }, a, dur, 'linear');
     } else if (kind === 'zoom') {
       G.to(ro, { s: 1.35, o: 0, blur: 10 }, a, dur, e); G.fromTo(ri, { s: 0.78, o: 0, blur: 10 }, { s: 1, o: 1, blur: 0 }, a, dur, e);
     } else if (kind === 'fade') {
@@ -384,5 +385,36 @@
     row: (n, o = {}) => Array.from({ length: n }, (_, i) => ({ x: lin(n, (o.x == null ? W / 2 : o.x) - (o.w || W - 200) / 2, (o.x == null ? W / 2 : o.x) + (o.w || W - 200) / 2, i), y: o.y == null ? H / 2 : o.y })),
     col: (n, o = {}) => Array.from({ length: n }, (_, i) => ({ x: o.x == null ? W / 2 : o.x, y: lin(n, (o.y == null ? H / 2 : o.y) - (o.h || 800) / 2, (o.y == null ? H / 2 : o.y) + (o.h || 800) / 2, i) })),
     grid: (n, o = {}) => { const cols = o.cols || 3, rows = Math.ceil(n / cols), cx = o.x == null ? W / 2 : o.x, cy = o.y == null ? H / 2 : o.y, w = o.w || 900, h = o.h || 900; return Array.from({ length: n }, (_, i) => ({ x: lin(cols, cx - w / 2, cx + w / 2, i % cols), y: lin(rows, cy - h / 2, cy + h / 2, Math.floor(i / cols)) })); },
+  };
+  /* ================= v4: look & feel (post FX, depth, impact) ================= */
+  /** Global finishing layer: vignette + film grain + optional tint. Call ONCE after scenes, BEFORE transitions/subtitles. */
+  K.post = (o = {}) => {
+    use('post', 'fx'); const G = MF.G, v = o.vignette == null ? 0.55 : o.vignette, gr = o.grain == null ? 0.08 : o.grain;
+    if (gr > 0) {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`;
+      const g = G.el('div', { x: W / 2, y: H / 2, w: W, h: H, o: gr, qa: false, css: { backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`, mixBlendMode: 'overlay' } });
+      G.tick((lt, t) => { const r = K.rng('g' + Math.floor(t * 24)); g.style.backgroundPosition = `${(r() * 256) | 0}px ${(r() * 256) | 0}px`; });
+    }
+    if (v > 0) G.el('div', { x: W / 2, y: H / 2, w: W, h: H, qa: false, css: { background: `radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(0,0,0,${v}) 100%)` } });
+    if (o.tint) G.el('div', { x: W / 2, y: H / 2, w: W, h: H, o: o.tintAlpha || 0.25, qa: false, css: { background: o.tint, mixBlendMode: 'soft-light' } });
+  };
+  /** Soft light bloom (screen blend) — gives depth/lighting. Animate with s.to(el,{x,y,o}). */
+  K.light = (s, o = {}) => {
+    use('depth', 'light'); const r = o.r || 700;
+    return s.el('div', { x: o.x == null ? W / 2 : o.x, y: o.y == null ? H / 2 : o.y, w: r * 2, h: r * 2, o: o.a == null ? 0.35 : o.a, qa: false, parent: o.parent, css: { background: `radial-gradient(circle, ${o.color || pal.primary} 0%, transparent 65%)`, mixBlendMode: 'screen' } });
+  };
+  K.glass = (s, o = {}) => {
+    use('depth', 'glass');
+    return s.el('div', Object.assign({}, o, { css: Object.assign({ borderRadius: (o.radius == null ? 40 : o.radius) + 'px', background: 'linear-gradient(150deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04))', border: '1.5px solid rgba(255,255,255,0.22)', backdropFilter: 'blur(22px)', webkitBackdropFilter: 'blur(22px)', boxShadow: '0 30px 70px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.3)' }, o.css || {}) }));
+  };
+  /** Camera impact on a hit word. */
+  K.shake = (s, at, dur = 0.45, amp = 22) => {
+    use('camera', 'shake'); s.sfx('hit', at, 0.8); const c = s.cam;
+    s.tick((lt) => { if (lt < at || lt > at + dur) return; const k = Math.pow(1 - (lt - at) / dur, 2), r = K.rng('sh' + Math.floor(lt * 45)); c._s.x = (c._seg.x ? c._s.x : c._init.x) + (r() - 0.5) * 2 * amp * k; c._s.y = (c._seg.y ? c._s.y : c._init.y) + (r() - 0.5) * 2 * amp * k; c._s.r = (c._seg.r ? c._s.r : c._init.r) + (r() - 0.5) * 1.2 * k; MF.paint(c); });
+  };
+  /** Depth: items=[{el,z}] z<1 far (moves less with the camera), z>1 near. Combine with K.cam('panL'|'panR'|'drift'). */
+  K.parallax = (s, items) => {
+    use('depth', 'parallax');
+    s.tick(() => { const c = s.cam, dx = c._s.x - W / 2, dy = c._s.y - H / 2; items.forEach(({ el, z }) => { el._s.x = (el._seg.x ? el._s.x : el._init.x) + (z - 1) * dx; el._s.y = (el._seg.y ? el._s.y : el._init.y) + (z - 1) * dy; MF.paint(el); }); });
   };
 })();

@@ -15,7 +15,7 @@ if (!id) { console.error('usage: build.mjs <id> [--format 9x16] [--silent] [--pr
 const FORMATS = { '9x16': [1080, 1920], '16x9': [1920, 1080], '1x1': [1080, 1080] };
 const fmt = opt('format', '9x16'); if (!FORMATS[fmt]) { console.error('bad --format'); process.exit(2); }
 const [W, H] = FORMATS[fmt], FPS = 30, preview = flag('preview'), silent = flag('silent');
-const MB = Math.max(1, Math.min(6, parseInt(opt('motionblur', '1'), 10) || 1)); // sub-frames per frame (temporal blur)
+const mbArg = opt('motionblur', '1'); let MB = 1; // sub-frames per frame (temporal blur); 'auto' picks by duration
 const dir = path.join(root, 'projects', id), bdir = path.join(dir, '.build'), qdir = path.join(dir, 'qa'), odir = path.join(dir, 'output');
 for (const d of [bdir, qdir, odir]) fs.mkdirSync(d, { recursive: true });
 
@@ -37,6 +37,8 @@ else {
   }
   timing = layoutVoice(dir, script, raw, { silent });
 }
+MB = mbArg === 'auto' ? (timing.total <= 60 ? 3 : timing.total <= 100 ? 2 : 1) : Math.max(1, Math.min(6, parseInt(mbArg, 10) || 1));
+console.log(`motion blur sub-frames: ${MB}`);
 console.log(`voice ready: ${timing.total}s, ${timing.words.length} words${timing.silent ? ' (SILENT preview)' : ''}`);
 
 /* ---- 2. page ---- */
@@ -57,7 +59,7 @@ page.on('pageerror', (e) => { pageErrors.push(String(e)); console.error('PAGE ER
 page.on('console', (m) => { if (m.type() === 'error') console.error('console.error:', m.text()); });
 await page.goto(pathToFileURL(path.join(bdir, 'index.html')).href);
 await page.waitForFunction('window.__ready===true', null, { timeout: 60000 });
-const info = await page.evaluate(() => ({ cues: MF.sfxCues, usage: MF.usage, warnings: MF.warnings, scenes: MF.scenes.map((s) => ({ id: s.id, start: s.start, end: s.end })), total: MF.total }));
+const info = await page.evaluate(() => ({ cues: MF.sfxCues, usage: MF.usage, warnings: MF.warnings, scenes: MF.scenes.map((s) => ({ id: s.id, start: s.start, end: s.end })), beats: MF.beatInfo(), total: MF.total }));
 
 /* ---- 3. layout QA at sample times ---- */
 const layout = [];
@@ -66,7 +68,7 @@ for (const s of info.scenes) for (const f of [0.45, 0.88]) {
   const issues = await page.evaluate((tt) => { MF.seek(tt); return MF.qa(); }, t);
   if (issues.length) layout.push({ t: +t.toFixed(2), scene: s.id, issues });
 }
-fs.writeFileSync(path.join(qdir, 'build.json'), JSON.stringify({ id, fmt, W, H, FPS, preview, total: timing.total, silent: !!timing.silent, scenes: info.scenes, warnings: info.warnings, usage: info.usage, layout, pageErrors, sfx: info.cues.length, estimatedLines: timing.lines.filter((l) => l.estimated).map((l) => l.id) }, null, 1));
+fs.writeFileSync(path.join(qdir, 'build.json'), JSON.stringify({ id, fmt, W, H, FPS, preview, total: timing.total, silent: !!timing.silent, scenes: info.scenes, beats: info.beats, warnings: info.warnings, usage: info.usage, layout, pageErrors, sfx: info.cues.length, estimatedLines: timing.lines.filter((l) => l.estimated).map((l) => l.id) }, null, 1));
 fs.writeFileSync(path.join(qdir, 'timing.json'), JSON.stringify(timing, null, 1));
 
 /* ---- 4. audio ---- */
