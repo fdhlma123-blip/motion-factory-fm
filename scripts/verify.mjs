@@ -28,6 +28,8 @@ if (!vs) E('no video stream'); else {
 }
 !as ? E('no audio stream') : as.codec_name === 'aac' ? O('AAC audio') : E('audio codec ' + as.codec_name);
 Math.abs(dur - B.total) < 0.7 ? O(`duration ${dur.toFixed(1)}s`) : E(`duration ${dur.toFixed(1)}s vs expected ${B.total}s`);
+const nbf = parseInt(vs && vs.nb_frames, 10), expF = Math.ceil(B.total * 30);
+if (!Number.isNaN(nbf)) Math.abs(nbf - expF) <= 4 ? O(`frames ${nbf}`) : E(`frame count ${nbf}, expected ~${expF} (timeline/motion-blur bug?)`);
 if (dur > 125) Wn('longer than 120s');
 
 /* audio level */

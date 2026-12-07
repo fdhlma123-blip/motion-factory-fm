@@ -75,15 +75,26 @@ mixAudio(dir, info.cues, brief, timing.total, mix);
 
 /* ---- 5. frames -> mp4 ---- */
 const out = path.join(odir, `${id}-${fmt}${preview ? '-preview' : ''}.mp4`);
-const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS * MB), '-c:v', 'mjpeg', '-i', '-', '-i', mix, '-map', '0:v', '-map', '1:a', ...(MB > 1 ? ['-vf', `tmix=frames=${MB},select='eq(mod(n,${MB}),${MB - 1})',setpts=${MB}*PTS`] : []), '-c:v', 'libx264', '-preset', preview ? 'veryfast' : 'medium', '-crf', preview ? '28' : '17', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', String(timing.total), out], { stdio: ['pipe', 'inherit', 'inherit'] });
-const done = new Promise((res, rej) => { ff.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg exit ' + c)))); ff.stdin.on('error', () => {}); });
+const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS * MB), '-c:v', 'mjpeg', '-i', '-', '-i', mix, '-map', '0:v', '-map', '1:a', ...(MB > 1 ? ['-vf', `tmix=frames=${MB},select='eq(mod(n,${MB}),${MB - 1})'`] : []), '-c:v', 'libx264', '-preset', preview ? 'veryfast' : 'medium', '-crf', preview ? '28' : '17', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', String(timing.total), out], { stdio: ['pipe', 'inherit', 'inherit'] });
+let ffClosed = false, ffCode = null;
+const closedP = new Promise((res) => ff.on('close', (c) => { ffClosed = true; ffCode = c; res(); }));
+ff.stdin.on('error', () => {});
+const withTimeout = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout ' + ms + 'ms: ' + what)), ms))]);
 const N = Math.ceil(timing.total * FPS) * MB, t0 = Date.now();
-for (let i = 0; i < N; i++) {
-  await page.evaluate((t) => MF.seek(t), i / (FPS * MB));
-  const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
-  if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
-  if (i % (90 * MB) === 0) console.log(`frame ${i}/${N}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+try {
+  for (let i = 0; i < N; i++) {
+    if (ffClosed) throw new Error(`ffmpeg exited early (code ${ffCode}) at frame ${i}/${N}`);
+    const tt = i / (FPS * MB);
+    await withTimeout(page.evaluate((t) => MF.seek(t), tt), 60000, `seek t=${tt.toFixed(2)}`);
+    const buf = await withTimeout(page.screenshot({ type: 'jpeg', quality: 95 }), 60000, `screenshot t=${tt.toFixed(2)}`);
+    if (!ff.stdin.write(buf)) await Promise.race([new Promise((r) => ff.stdin.once('drain', r)), closedP]);
+    if (i % (90 * MB) === 0) console.log(`frame ${i}/${N}  t=${tt.toFixed(1)}s  ${((Date.now() - t0) / 1000).toFixed(0)}s elapsed`);
+  }
+  ff.stdin.end(); await closedP;
+  if (ffCode !== 0) throw new Error('ffmpeg exit ' + ffCode);
+} catch (e) {
+  console.error('RENDER FAILED:', e.message); try { ff.kill('SIGKILL'); } catch {} try { await browser.close(); } catch {} process.exit(1);
 }
-ff.stdin.end(); await done; await browser.close();
+await browser.close();
 console.log('✓ rendered', path.relative(root, out), ((Date.now() - t0) / 1000).toFixed(0) + 's');
 if (pageErrors.length) process.exit(1);
