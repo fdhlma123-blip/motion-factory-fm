@@ -1,0 +1,7 @@
+node_modules/
+__pycache__/
+projects/*/.build/
+projects/*/output/
+projects/*/qa/
+projects/*/voice/
+*.log

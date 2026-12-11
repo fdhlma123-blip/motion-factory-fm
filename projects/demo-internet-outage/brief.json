@@ -1,0 +1,115 @@
+{
+  "title": "ماذا لو اختفى الإنترنت ليوم واحد؟",
+  "topic": "تأثير انقطاع الإنترنت العالمي ليوم واحد على الحياة اليومية",
+  "type": "tech-explainer",
+  "audience": "جمهور عربي عام على تيك توك وريلز",
+  "goal": "شرح مبسط ومثير لمدى اعتمادنا على الإنترنت",
+  "tone": "تشويقي، واضح، سريع",
+  "platform": {
+    "w": 1080,
+    "h": 1920,
+    "fps": 30
+  },
+  "palette": {
+    "bg": "#070b18",
+    "bg2": "#121a33",
+    "primary": "#2f7bff",
+    "accent": "#ffb02e",
+    "text": "#f4f6ff",
+    "muted": "#8a95bb",
+    "good": "#2ee6a6",
+    "bad": "#ff4d6a"
+  },
+  "visual_concept": "شبكة عالمية متوهجة تنطفئ تدريجيًا: كل مشهد يُظهر قطاعًا (مال، سفر، تواصل) يفقد اتصاله بينما يتحول اللون من الأزرق الحي إلى الأحمر الخافت",
+  "signature_motifs": [
+    "شبكة عقد وروابط",
+    "نبضات بيانات",
+    "انطفاء تدريجي"
+  ],
+  "techniques": {
+    "backgrounds": [
+      "nocturne",
+      "blueprint",
+      "topographic",
+      "flowfield",
+      "aurora",
+      "halftone"
+    ],
+    "transitions": [
+      "whip",
+      "glitch",
+      "zoom",
+      "flash",
+      "rise"
+    ],
+    "motions": [
+      "pop",
+      "rise",
+      "blur",
+      "zoom",
+      "counter",
+      "network",
+      "line-chart",
+      "path-draw",
+      "3d-card-flip",
+      "bezier-flight",
+      "shake",
+      "parallax"
+    ]
+  },
+  "music": {
+    "mood": "tense",
+    "seed": 7,
+    "volume": 0.9
+  },
+  "directions": [
+    {
+      "name": "خريطة عالمية تنطفئ",
+      "idea": "كرة أرضية متوهجة تفقد أضواءها مدينة بعد مدينة؛ بصري واسع وسينمائي"
+    },
+    {
+      "name": "جسد بشري تنقطع أعصابه",
+      "idea": "استعارة عضوية: الشبكة كجهاز عصبي يفقد إشاراته"
+    },
+    {
+      "name": "يوم عادي يتعطل بالتتابع",
+      "idea": "سلسلة قطاعات (مال، سفر، تواصل) تسقط كأحجار دومينو بصرية"
+    }
+  ],
+  "rejected_obvious": "رمز «لا يوجد واي فاي» مكبَّر مع شاشة سوداء: هو أول ما يخطر لأي مصمم، لا يشرح الأثر المتسلسل ولا يعطي إحساسًا بالحجم.",
+  "chosen": {
+    "name": "دومينو الاتصال",
+    "character": "موضوعي، حاد، هادئ التوتر؛ راوٍ يكتشف تسلسل الانهيار",
+    "metaphors": [
+      "شبكة نبضات تنطفئ",
+      "بطاقة تتجمد",
+      "شاشة تصبح مرآة سوداء"
+    ],
+    "motion": "snappy مع صدمات كاميرا عند لحظة الانقطاع",
+    "depth": "إضاءة زرقاء خلف البطل، طبقات زجاجية، حبيبات فيلم خفيفة",
+    "hook_type": "سؤال صادم"
+  },
+  "look": {
+    "mode": "dark",
+    "motion": "snappy",
+    "shape": "round",
+    "stroke": 2,
+    "grade": "cinematic",
+    "world": [
+      "nocturne",
+      "blueprint",
+      "topographic",
+      "flowfield",
+      "aurora",
+      "halftone"
+    ],
+    "seed": 11,
+    "light": {
+      "angle": 45
+    }
+  },
+  "fonts": {
+    "display": "readex-pro",
+    "body": "cairo"
+  }
+}
