@@ -47,14 +47,18 @@ const FB = "'Cairo','Noto Sans Arabic','Noto Naskh Arabic','Inter',sans-serif";
 let fontCss = '', fontLoads = []; const fontWarn = [];
 for (const key of [...new Set([brief.fonts?.display, brief.fonts?.body].filter(Boolean))]) {
   const f = fontsCat[key]; if (!f) { fontWarn.push(`unknown font "${key}"`); continue; }
-  const fdir = path.join(root, 'node_modules', '@fontsource', f.pkg, 'files');
-  if (!fs.existsSync(fdir) && !process.env.MF_NO_FONT_INSTALL) { try { execSync(`npm install --no-save --no-audit --no-fund --fetch-retries=1 --fetch-timeout=20000 @fontsource/${f.pkg}`, { cwd: root, stdio: 'inherit', timeout: 90000 }); } catch { /* handled below */ } }
+  // fonts live in their own cache (.fontcache) so installing one never prunes another (npm --no-save prunes!)
+  const cacheDir = path.join(root, '.fontcache'), rel = `.fontcache/node_modules/@fontsource/${f.pkg}/files`, fdir = path.join(root, rel);
+  if (!fs.existsSync(fdir) && !process.env.MF_NO_FONT_INSTALL) {
+    fs.mkdirSync(cacheDir, { recursive: true }); if (!fs.existsSync(path.join(cacheDir, 'package.json'))) fs.writeFileSync(path.join(cacheDir, 'package.json'), '{"name":"fontcache","private":true}');
+    try { execSync(`npm install --prefix "${cacheDir}" --no-audit --no-fund --fetch-retries=1 --fetch-timeout=30000 @fontsource/${f.pkg}`, { cwd: root, stdio: 'inherit', timeout: 120000 }); } catch { /* handled below */ }
+  }
   if (!fs.existsSync(fdir)) { fontWarn.push(`font "${key}" not installed (fallback used)`); continue; }
   const rng = { arabic: 'U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF', latin: 'U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122' };
   let n = 0;
   for (const file of fs.readdirSync(fdir)) {
     const m = /^(.+)-(arabic|latin)-(\d+)-normal\.woff2$/.exec(file); if (!m) continue; n++;
-    fontCss += `@font-face{font-family:'mf-${key}';font-weight:${m[3]};font-style:normal;font-display:block;src:url('../../../node_modules/@fontsource/${f.pkg}/files/${file}') format('woff2');unicode-range:${rng[m[2]]};}\n`;
+    fontCss += `@font-face{font-family:'mf-${key}';font-weight:${m[3]};font-style:normal;font-display:block;src:url('../../../${rel}/${file}') format('woff2');unicode-range:${rng[m[2]]};}\n`;
     fontLoads.push(`${m[3]} 40px "mf-${key}"`);
   }
   if (!n) fontWarn.push(`font "${key}": no woff2 files found`);

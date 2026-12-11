@@ -272,8 +272,9 @@
   /* ---------- start ---------- */
   MF.start = () => {
     MF.G.root.style.display = 'block';
-    const loads = (cfg.fontLoads || []).map((f) => (document.fonts ? document.fonts.load(f, 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي Abc 123') : Promise.resolve()));
-    return Promise.all(loads).then(() => (document.fonts ? document.fonts.ready : Promise.resolve())).then(() => { MF.seek(0); window.__ready = true; });
+    const loads = (cfg.fontLoads || []).map((f) => (document.fonts ? document.fonts.load(f, 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي Abc 123').catch(() => MF.warn('font-load-failed: ' + f)) : Promise.resolve()));
+    const settled = Promise.all(loads).then(() => (document.fonts ? document.fonts.ready : null));
+    return Promise.race([settled, new Promise((r) => setTimeout(r, 20000))]).catch(() => {}).then(() => { MF.seek(0); window.__ready = true; });
   };
   MF._makeCtx = makeCtx;
   for (const k in MF.palette) document.documentElement.style.setProperty('--' + k, MF.palette[k]);
